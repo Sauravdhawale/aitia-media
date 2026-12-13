@@ -1,12 +1,34 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.resolve(__dirname,'..','dist');let count=0,errors=[];
-for(const name of fs.readdirSync(root).filter(x=>x.endsWith('.html'))){const html=fs.readFileSync(path.join(root,name),'utf8');const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);if(new Set(ids).size!==ids.length)errors.push(`${name}: duplicate IDs`);if((html.match(/<h1\b/g)||[]).length!==1)errors.push(`${name}: expected one H1`);for(const m of html.matchAll(/(?:href|src)="([^"]+)"/g)){const url=m[1];if(/^(https?:|data:|mailto:)/.test(url))continue;const [file,hash]=url.split('#');const clean=file.split('?')[0];const target=clean?path.resolve(root,clean):path.join(root,name);if(!fs.existsSync(target))errors.push(`${name}: missing ${url}`);if(hash&&fs.existsSync(target)&&!fs.readFileSync(target,'utf8').includes(`id="${hash}"`))errors.push(`${name}: missing anchor ${url}`)}for(const s of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new vm.Script(s[1],{filename:name});count++}
+for(const name of fs.readdirSync(root).filter(x=>x.endsWith('.html'))){const html=fs.readFileSync(path.join(root,name),'utf8');const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);if(new Set(ids).size!==ids.length)errors.push(`${name}: duplicate IDs`);if((html.match(/<h1\b/g)||[]).length!==1)errors.push(`${name}: expected one H1`);for(const m of html.matchAll(/(?:href|src)="([^"]+)"/g)){const url=m[1];if(/^(https?:|data:|mailto:)/.test(url))continue;const [file,hash]=url.split('#');const clean=file.split('?')[0];const target=clean?path.resolve(root,clean.replace(/^\//,'')):path.join(root,name);if(!fs.existsSync(target))errors.push(`${name}: missing ${url}`);if(hash&&fs.existsSync(target)&&!fs.readFileSync(target,'utf8').includes(`id="${hash}"`))errors.push(`${name}: missing anchor ${url}`)}for(const s of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new vm.Script(s[1],{filename:name});count++}
 new vm.Script(fs.readFileSync(path.join(root,'assets','site.js'),'utf8'));
 for(const font of ['bricolage-latin.woff2','geist-mono-latin.woff2'])if(!fs.existsSync(path.join(root,'assets',font)))errors.push(`Missing font ${font}`);
 const readPage = slug => fs.readFileSync(path.join(root,slug+'.html'),'utf8');
 const directory = readPage('services').split('<main id="main">')[1].split('</main>')[0];
 const home = readPage('index');
 const contact = readPage('contact');
+// The same masthead should be rendered even on policy pages and the nested 404.
+const headerFor = html => html.match(/<header\b[\s\S]*?<\/header>/)?.[0] || '';
+const headerLayout = header => header.replace(/ aria-current="(?:page|location)"/g,'').replace(/(href|src)="\//g,'$1="');
+const expectedHeader = headerLayout(headerFor(home));
+const consultPages = new Set(['business-consulting',...require('./catalog.cjs')
+  .filter(([, ,group])=>group==='Business Consulting').map(([,slug])=>slug)]);
+const policies = new Set([...Object.keys(require('./policies.cjs')),'404']);
+function checkHeader(slug,html) {
+  const header=headerFor(html);
+  if (!header || headerLayout(header)!==expectedHeader || !header.includes('class="main-links"') ||
+      !header.includes('class="theme-toggle"') || !header.includes('aria-controls="mobile-menu"')) {
+    errors.push('Inconsistent navigation on '+slug);
+  }
+  const [desktop,mobile] = header.split('<nav class="mobile-menu"');
+  const activeLinks = nav => [...(nav||'').matchAll(/href="([^"]+)" aria-current=/g)].map(m=>m[1]);
+  const expected = policies.has(slug) ? null : consultPages.has(slug) ? 'business-consulting'
+    : ['index','work','about','contact'].includes(slug) ? slug : 'services';
+  const selected=activeLinks(desktop);
+  if (selected.length!==(expected?1:0) || (expected && selected[0]!==expected+'.html') ||
+      !mobile || activeLinks(mobile).length!==selected.length) errors.push('Check active links on '+slug);
+}
+
 for(const {name,slug} of require('./practices.cjs')){
   if(!home.includes(`class="service-card" href="${slug}.html"`)) errors.push(`Missing home card for ${name}`);
   if(!contact.includes(`<option value="${name}"`)) errors.push(`Missing contact choice for ${name}`);
@@ -28,6 +50,7 @@ if(!fs.readFileSync(path.join(root,'robots.txt'),'utf8').includes('Sitemap: http
 for (const file of fs.readdirSync(root).filter(file=>file.endsWith('.html'))) {
   const slug=file.slice(0,-5);
   const html=readPage(slug);
+  checkHeader(slug,html);
   if (slug==='404') {
     if(!html.includes('name="robots" content="noindex"')) errors.push('404 must be excluded');
     continue;

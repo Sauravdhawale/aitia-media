@@ -40,21 +40,29 @@ function graphic(type){
  return `<svg class="graphic" viewBox="0 0 440 320" fill="none" aria-hidden="true">${body}</svg>`;
 }
 function logo(){return '<a class="brand" href="index.html" aria-label="Aitia Media home"><img src="assets/apple-touch-icon.png" width="36" height="36" alt=""><span class="wordmark">Aitia media</span></a>'}
-function navigation(active) {
+function navigation(slug,active,practice) {
   const links = [
-    ['home','index','Home'], ['consulting','business-consulting','Consulting'],
-    ['services','services','Services'], ['work','work','Work'], ['about','about','About']
+    ['index','Home'], ['business-consulting','Consulting'], ['services','Services'],
+    ['work','Work'], ['about','About']
   ];
-  const menu = links.map(([key,slug,label])=>`<a href="${slug}.html"${active===key?' aria-current="page"':''}>${label}</a>`).join('');
-  return `<header class="masthead inset">${logo()}
-    <nav class="nav" aria-label="Main navigation">${active==='home'?`<div class="main-links">${menu}</div>`:menu}
-      <button class="menu-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open navigation menu">Menu</button>
-      <a class="nav-cta" href="contact.html"${active==='contact'?' aria-current="page"':''}>Let's talk${active==='home'?arrow:''}</a>
-      <button class="theme-toggle" aria-label="Switch to dark mode">☾</button>
+  const section = active==='home' ? 'index' : active==='consulting' ? 'business-consulting' : active;
+  const current = (target,selected)=>target===selected ? ` aria-current="${target===slug?'page':'location'}"` : '';
+  const renderLinks = (items,selected)=>items.map(([target,label])=>
+    `<a href="${target}.html"${current(target,selected)}>${label}</a>`).join('');
+  const mobile = [...links, ['contact','Contact'], ...practices
+    .filter(p=>p.slug!=='business-consulting').map(p=>[p.slug,p.name])];
+  return `<header class="masthead">
+    <nav class="nav" aria-label="Main navigation">
+      ${logo()}
+      <div class="main-links">${renderLinks(links,section)}</div>
+      <div class="nav-actions">
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open navigation menu">Menu</button>
+        <button class="theme-toggle" type="button" aria-label="Switch to dark mode"></button>
+        <a class="nav-cta" href="contact.html"${current('contact',section)}>Let's talk<span class="cta-icon">${arrow}</span></a>
+      </div>
     </nav>
-    <nav class="mobile-menu" id="mobile-menu" aria-label="Mobile navigation">
-      ${menu}<a href="contact.html">Contact</a>
-      ${practices.slice(1).map(s=>`<a href="${s.slug}.html">${s.name}</a>`).join('')}
+    <nav class="mobile-menu" id="mobile-menu" aria-label="Mobile navigation" hidden>
+      ${renderLinks(mobile,practice?.slug || section)}
     </nav>
   </header>`;
 }
@@ -112,22 +120,24 @@ function layout(title,desc,active,body){
 function renderPage(slug,{title,desc,active,body}){
   const service = [...practices,...offerings].find(s=>s.slug===slug);
   const parent = service?.group && practices.find(p=>p.name===service.group);
-  return `<!doctype html><html lang="en"><head>
+  const html = `<!doctype html><html lang="en"><head>
     <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
     <title>${search.escape(title)}</title>
     <meta name="description" content="${search.escape(desc)}">
     ${search.head(slug,title,desc,service,parent,outreachEmail)}
-    <meta name="theme-color" content="${active==='home'?'#fafaf8':'#F2F3F5'}">
+    <meta name="theme-color" content="#fafaf8">
     <link rel="icon" href="favicon.ico?v=3" sizes="16x16 32x32 48x48">
     <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=3">
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=3">
     <link rel="preload" href="assets/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <script>try{let t=localStorage.getItem('aitia-theme')||'light';document.documentElement.dataset.theme=t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t}catch(e){}</script>
+    <script>try{const t=localStorage.getItem('aitia-theme');if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.dataset.theme='dark';document.querySelector('meta[name=theme-color]').content='#111213'}}catch(e){}</script>
     ${['theme.css','layout.css','services.css',...(active==='home'?['homepage.css']:[])].map(file=>`<link rel="stylesheet" href="${asset(file)}">`).join('\n    ')}
     ${active==='home'?`<script src="${asset('campaign.js')}" defer></script><script type="module" src="${asset('home-motion.mjs')}"></script>`:''}
     <script src="${asset('site.js')}" defer></script>
   </head><body${active==='home'?' class="home-page"':''}><a href="#main" class="skip">Skip to content</a><div class="frame">
-    ${navigation(active)}<main id="main">${body}</main>${footer()}</div></body></html>`;
+    ${navigation(slug,active,parent || service)}<main id="main">${body}</main>${footer()}</div></body></html>`;
+  // A missing URL can be several directories below the site root.
+  return slug==='404' ? html.replace(/(href|src)="(?=assets\/|favicon\.ico|[\w-]+\.html)/g, '$1="/') : html;
 }
 function practiceFaq(s){
   if (!questions[s.slug]) return '';
@@ -286,7 +296,7 @@ for (const s of offerings) {
         ${siblings.map(item=>`<a class="text-link" href="${item.slug}.html">${item.name}</a>`).join('')}
       </div>
     </section>${cta(s.name)}`;
-  pages[s.slug+'.html'] = layout(s.name,s.summary,'services',body);
+  pages[s.slug+'.html'] = layout(s.name,s.summary,parent.slug==='business-consulting'?'consulting':'services',body);
 }
 
 for (const [slug, [title, summary, sections]] of Object.entries(policies)) {

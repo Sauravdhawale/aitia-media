@@ -62,15 +62,6 @@
   .feature, .related-service { padding: 18px; }
 }
 @media (max-width: 760px) {
-  .masthead .nav > a:not(.nav-cta) { display: none; }
-  .masthead .nav .menu-toggle { display: inline-block !important; }
-  .frame .mobile-menu.open {
-    display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px;
-    padding: 10px; background: var(--surface); border-radius: 18px; border: 1px solid var(--border);
-  }
-  .mobile-menu a { padding: 12px 8px; border-radius: 10px; }
-  .mobile-menu a:hover, .mobile-menu a[aria-current=page] { color: var(--brand); background: var(--canvas); }
-  .frame .masthead { min-height: 68px; }
   .section .split, .section .detail-intro { grid-template-columns: 1fr; gap: 24px; }
   .section .service-grid { grid-template-columns: 1fr; }
   .frame .detail-features { grid-template-columns: 1fr; }
@@ -92,14 +83,8 @@
   .footer .site-directory .compliance-links { grid-column: 1/-1; display: flex; flex-wrap: wrap; column-gap: 18px; }
   .footer .site-directory .compliance-links h2 { width: 100%; }
   .footer .site-directory { grid-template-columns: .78fr 1.22fr; }
-  .frame .masthead { padding-inline: 10px; }
-  .masthead .nav .nav-cta, .masthead .nav .menu-toggle { padding-inline: 9px; }
 }
 @media (max-width: 360px) {
-  .masthead .brand img { width: 26px; height: 26px; }
-  .masthead .wordmark { font-size: 16px; }
-  .masthead .nav .nav-cta, .masthead .nav .menu-toggle { padding-inline: 7px; font-size: 13px; }
-  .mobile-menu a { padding-inline: 4px; font-size: 13px; }
   .page-hero h1 { font-size: 34px; }
   .process article h3 { overflow-wrap: anywhere; }
 }
