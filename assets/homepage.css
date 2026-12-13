@@ -51,8 +51,8 @@ html[data-theme=dark] .home-page {
 .summit-scene img { width:100%; height:auto; position:absolute; bottom:0; right:0; max-width:none; transform-origin:76% 100%; }
 .summit-copy { position:relative; width:fit-content; max-width:58%; }
 .summit-copy .field-label { margin-bottom:clamp(20px,1.9vw,36px); }
-.summit-copy h1 { font:500 clamp(66px,7.2vw,148px)/.99 var(--font); letter-spacing:-.061em; }
-.summit-copy h1 em, .home-block h2 em { font-family:Georgia,'Times New Roman',serif; font-weight:400; color:var(--brand); letter-spacing:-.055em; }
+.summit-copy h1 { font:500 clamp(66px,7.2vw,148px)/.99 var(--font); letter-spacing:-.046em; }
+.summit-copy h1 em, .home-block h2 em { font-family:Georgia,'Times New Roman',serif; font-weight:400; color:var(--brand); letter-spacing:-.048em; }
 .summit-copy h1 em { font-size:1.08em; line-height:.99; }
 .summit-copy p { max-width:min(27em,37vw); font-size:clamp(16px,1.3vw,21px); line-height:1.55; margin-top:clamp(20px,1.9vw,34px); text-wrap:pretty; }
 .summit-actions { display:flex; align-items:center; flex-wrap:wrap; gap:clamp(22px,2.4vw,40px); margin-top:clamp(26px,2.3vw,42px); }
@@ -186,7 +186,8 @@ html[data-theme=dark] .home-page {
   .home-page .masthead .nav .nav-cta { padding:11px 17px; gap:10px; }
   .home-page .nav { gap:12px; }
   .service-shelf { padding-inline:8px; }
-  .service-shelf .service-card { gap:7px; }
+  .service-shelf .service-card { gap:7px; flex-direction:column; font-size:14px; }
+  .summit { padding-bottom:150px; }
   .summit-scene img { width:108%; }
   .home-page .footer .site-directory { grid-template-columns: 1.2fr .8fr 1.1fr .76fr 1.25fr; }
   .home-page .footer .site-directory .footer-contact { grid-column:1/-1; display:flex; gap:20px; flex-wrap:wrap; }
@@ -202,15 +203,13 @@ html[data-theme=dark] .home-page {
   .home-page .masthead .nav .nav-cta svg { display:none!important; }
   .home-page .footer .site-directory { grid-template-columns:repeat(3,minmax(0,1fr)); }
   .home-page .footer .footer-brand p { max-width:none; }
-  .summit { min-height:510px; padding-block:55px 96px; }
+  .summit { min-height:510px; padding-top:55px; }
   .summit-copy { max-width:61%; }
   .summit-copy h1 { font-size:7.6vw; }
   .summit-copy p { max-width:41vw; }
-  .summit-scene img { width:115%; }
   .summit-actions { gap:20px; }
   .home-page .btn.primary { font-size:14px; padding:13px 18px; gap:10px; }
   .summit-actions .under-link { font-size:14px; }
-  .service-shelf .service-card { flex-direction:column; font-size:14px; }
   .service-atlas,.home-faq,.home-block.decision-guide { gap:32px; grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); }
   .atlas-list summary { gap:12px; }
   .atlas-body { padding-left:34px; }
@@ -236,7 +235,6 @@ html[data-theme=dark] .home-page {
   .summit-copy .field-label { margin-bottom:20px; }
   .field-label { font-size:10px; letter-spacing:.07em; gap:8px; }
   .summit-copy h1 { font-size:clamp(42px,11.65vw,78px); line-height:1; }
-  .summit-copy h1 em { letter-spacing:-.055em!important; }
   .summit-copy p { max-width:40ch; font-size:16px; margin-top:18px; }
   .summit-scene { position:relative; height:auto; aspect-ratio:1.53; margin-top:20px; }
   .summit-scene img { width:162%; }
