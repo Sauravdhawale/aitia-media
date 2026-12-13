@@ -42,16 +42,16 @@ function world() {
   return scene('0 0 300 150',`<image href="assets/market-map.svg" width="300" height="150"/>${markers}`)+
     `<div class="clockline"><div class="controls">${cities.map(([n,z],i)=>`<button type="button" data-city="${n}" data-zone="${z}" aria-pressed="${i===0}">${n}</button>`).join('')}</div><time data-clock></time></div>`;
 }
-function dock(services) {
-  return `<nav class="service-directory" aria-label="Explore B2B services">${services.map(({name,slug,icon:shape})=>`<a href="${slug}.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">${drawings[shape]}</svg><span>${name}</span><i aria-hidden="true">↗</i></a>`).join('')}</nav>`;
+function dock(services,arrow) {
+  return `<nav class="service-directory" aria-label="Explore B2B services">${services.map(({name,slug,icon:shape})=>`<a href="${slug}.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">${drawings[shape]}</svg><span>${name}</span><i aria-hidden="true">${arrow}</i></a>`).join('')}</nav>`;
 }
-module.exports = function campaignCards(services) {
+module.exports = function campaignCards(services,arrow) {
   const panels = [
     ['Business consulting','From business goals to an action plan',sheet()],
     ['Capabilities','What our team does',tracks()],
     ['Content syndication','How a guide reaches buyers',conveyor()],
     ['Market hours','Plan across time zones',world()],
-    ['Campaigns','Explore B2B services',dock(services)]
+    ['Campaigns','Explore B2B services',dock(services,arrow)]
   ];
   return `<section class="campaign-grid" aria-label="How Aitia Media works">${panels.map(([label,title,art])=>`<article class="campaign-card"><div class="campaign-heading"><span>${label}</span><h2>${title}</h2></div>${art}</article>`).join('')}<button type="button" class="motion-control" aria-pressed="false">Pause motion</button></section>`;
 };

@@ -5,6 +5,7 @@ const policies = require('./policies.cjs');
 const fs=require('node:fs');
 const path=require('node:path');
 const root=path.resolve(__dirname,'..');
+const arrow = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" style="display:inline-block;vertical-align:middle;color:inherit;width:16px" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4"><path d="M3 13 13 3M4 3h9v9"/></svg>';
 const practices = require('./practices.cjs');
 const practiceArt = require('./practice-art.cjs');
 const b2b = [
@@ -189,7 +190,7 @@ function serviceBadge(s){
 function serviceGrid(){
   return `<div class="service-grid">${practices.map(s=>`<a class="service-card" href="${s.slug}.html">
     ${serviceBadge(s)}<h3>${s.name}</h3><p>${s.summary}</p>
-    <span class="text-link">Explore ${s.name} <span aria-hidden="true">↗</span></span>
+    <span class="text-link">Explore ${s.name} <span aria-hidden="true">${arrow}</span></span>
   </a>`).join('')}</div>`;
 }
 
@@ -197,7 +198,7 @@ function directoryCard(s) {
   return `<article class="category-card practice-card"${s.slug==='digital-marketing'?' id="creative"':''}>
     <div class="practice-heading">${serviceBadge(s)}<h2><a href="${s.slug}.html">${s.name}</a></h2></div>
     <p>${s.summary}</p>
-    <ul>${children(s).map(item=>`<li><a href="${item.slug}.html">${item.name}<span aria-hidden="true">↗</span></a></li>`).join('')}</ul>
+    <ul>${children(s).map(item=>`<li><a href="${item.slug}.html">${item.name}<span aria-hidden="true">${arrow}</span></a></li>`).join('')}</ul>
     <a class="text-link" href="${s.slug}.html">Explore ${s.name} <span aria-hidden="true">→</span></a>
   </article>`;
 }
@@ -217,13 +218,13 @@ const home = `<section class="hero inset agency-hero">
     </div>
   </div>${campaignArtwork}
 </section>
-${consulting.guide()}
+${consulting.guide(arrow)}
 <section class="section inset" id="services">
   ${sectionHead('Our services','Consulting and digital services.','Start with a business question or choose a specific project for our team.')}
   ${serviceGrid()}
   <div class="band"><div><h3>Already have a brief?</h3><p>Find a specific service, from a market review to a new logo.</p></div><a class="btn" href="services.html">Browse all services</a></div>
 </section>
-<div class="divider"></div>${campaignCards(b2b)}
+<div class="divider"></div>${campaignCards(b2b,arrow)}
 <section class="section inset">${sectionHead('How we work','From the first question<br>to launch and review.')}${process()}</section>
 <section class="section inset"><div class="section-head"><div><span class="kicker">Selected work</span><h2>Websites for specialist publishers.</h2></div><a class="text-link" href="work.html">See more work</a></div>${projects()}</section>
 <section class="section inset">
@@ -292,7 +293,7 @@ function introduction(s){
 function relatedServices(items) {
   return `<section class="section inset">${sectionHead('Related services','You may also need')}
     <div class="category-grid">${items.map(s=>`<a class="category-card related-service" href="${s.slug}.html">
-      <h3>${s.name} <span aria-hidden="true">↗</span></h3><p>${s.summary}</p></a>`).join('')}</div>
+      <h3>${s.name} <span aria-hidden="true">${arrow}</span></h3><p>${s.summary}</p></a>`).join('')}</div>
   </section>`;
 }
 for (const s of practices) {
@@ -300,7 +301,7 @@ for (const s of practices) {
   const body = `${serviceHero(s)}${introduction(s)}
     <section class="section inset">${sectionHead('Choose a service', s.slug==='b2b-services'?'B2B campaigns':s.name+' services')}
       <div class="service-grid">${children(s).map(item=>`<a class="category-card related-service" href="${item.slug}.html">
-        <h3>${item.name} <span aria-hidden="true">↗</span></h3><p>${item.summary}</p></a>`).join('')}</div>
+        <h3>${item.name} <span aria-hidden="true">${arrow}</span></h3><p>${item.summary}</p></a>`).join('')}</div>
     </section>
     ${s.slug==='business-consulting' ? consulting.example() : `<section class="section inset"><div class="split">
       <div><span class="kicker">Example project</span><h2>${exampleHeading}</h2></div><p class="example-copy">${exampleText}</p>
