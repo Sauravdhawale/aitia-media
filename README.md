@@ -16,6 +16,9 @@ Open http://127.0.0.1:4173. The build writes the root HTML pages and a deployabl
 
 ## Edit the site
 
+- `scripts/consulting.cjs` contains the interactive problem guide and example action plan. `scripts/questions.cjs` holds the consulting and service questions.
+- `scripts/search.cjs` generates production canonical links, social metadata, structured data, `robots.txt` and `sitemap.xml`. Rebuild after changing pages and commit both discovery files.
+
 - `scripts/practices.cjs` defines the six service groups, project examples, related links and enquiry labels.
 - `scripts/catalog.cjs` defines individual consulting, search, marketing, development and branding services. Each group name must match a practice.
 - `scripts/build.cjs` contains the shared layout, the four detailed B2B offerings, page templates and publisher covers.

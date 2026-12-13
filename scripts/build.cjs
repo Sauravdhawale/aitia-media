@@ -38,7 +38,7 @@ function graphic(type){
  if(type==='world')body=`<defs><pattern id="world-dots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="var(--muted)" opacity=".4"/></pattern></defs><path d="m20 93 36-27 44-8 35 14 28 31-12 25-34 6-14 28-27-9-18-30-24-8Zm97 77 32 2 16 31-12 49-20 36-15-42-16-43ZM181 84l32-17 25 18 8 29-18 14-21-17-22 9Zm26 49 35 1 32 37-18 49-27 12-26-31-10-39Zm39-44 50-33 79 7 44 29-12 38-48 15-25-18-21 24-32-13-16-29Zm64 66 25-9 27 21-5 24-27 3Zm48 61 35-6 27 21-10 28-38 1-20-21Z" fill="url(#world-dots)"/><g fill="none" stroke="var(--border)"><path d="M62 86Q224 12 316 160M108 124q107-42 208 36M316 160q22 40 68 74" stroke-dasharray="3 5"/><ellipse cx="220" cy="154" rx="205" ry="129"/></g><circle cx="316" cy="160" r="5" fill="var(--brand)"/><circle cx="316" cy="160" r="11" fill="none" stroke="var(--brand)" opacity=".4"/><text x="244" y="191" fill="var(--muted)" font-family="monospace" font-size="9">INDIA · WORLDWIDE</text>`;
  return `<svg class="graphic" viewBox="0 0 440 320" fill="none" aria-hidden="true">${body}</svg>`;
 }
-function logo(){return '<a class="brand" href="index.html" aria-label="Aitia Media home"><img src="assets/aitia-logo.png" width="36" height="36" alt=""><span class="wordmark">Aitia media</span></a>'}
+function logo(){return '<a class="brand" href="index.html" aria-label="Aitia Media home"><img src="assets/apple-touch-icon.png" width="36" height="36" alt=""><span class="wordmark">Aitia media</span></a>'}
 function navigation(active) {
   const links = [
     ['home','index','Home'], ['consulting','business-consulting','Consulting'],
@@ -93,7 +93,60 @@ function cta(service) {
   </section>`;
 }
 
-function layout(title,desc,active,body){return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${desc}"><meta name="theme-color" content="#F2F3F5"><title>${active === 'home' ? 'Aitia Media | Business Consulting & Digital Services' : title + ' | Aitia Media'}</title><link rel="icon" href="favicon.ico?v=3" sizes="16x16 32x32 48x48"><link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=3"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=3"><link rel="preload" href="assets/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin><script>try{let t=localStorage.getItem('aitia-theme')||'light';document.documentElement.dataset.theme=t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t}catch(e){}</script><link rel="stylesheet" href="assets/theme.css"><link rel="stylesheet" href="assets/layout.css"><link rel="stylesheet" href="assets/services.css">${active === 'home' ? '<link rel="stylesheet" href="assets/campaign.css"><script src="assets/campaign.js" defer></script><script type="module" src="assets/home-motion.mjs"></script>' : ''}<script src="assets/site.js" defer></script></head><body><a href="#main" class="skip">Skip to content</a><div class="frame">${navigation(active)}<main id="main">${body}</main>${footer()}</div></body></html>`}
+const search = require('./search.cjs');
+const questions = require('./questions.cjs');
+const consulting = require('./consulting.cjs');
+const {createHash} = require('node:crypto');
+const versions = new Map();
+function asset(file){
+  if(!versions.has(file)){
+    const bytes = fs.readFileSync(path.join(root,'assets',file));
+    versions.set(file,createHash('sha256').update(bytes).digest('hex').slice(0,10));
+  }
+  return `assets/${file}?v=${versions.get(file)}`;
+}
+function layout(title,desc,active,body){
+  return {title:active==='home' ? 'Business Consulting & Digital Services | Aitia Media' : title+' | Aitia Media',desc,active,body};
+}
+function renderPage(slug,{title,desc,active,body}){
+  const service = [...practices,...offerings].find(s=>s.slug===slug);
+  const parent = service?.group && practices.find(p=>p.name===service.group);
+  return `<!doctype html><html lang="en"><head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>${search.escape(title)}</title>
+    <meta name="description" content="${search.escape(desc)}">
+    ${search.head(slug,title,desc,service,parent,outreachEmail)}
+    <meta name="theme-color" content="#F2F3F5">
+    <link rel="icon" href="favicon.ico?v=3" sizes="16x16 32x32 48x48">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=3">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=3">
+    <link rel="preload" href="assets/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <script>try{let t=localStorage.getItem('aitia-theme')||'light';document.documentElement.dataset.theme=t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t}catch(e){}</script>
+    ${['theme.css','layout.css','services.css',...(active==='home'?['campaign.css']:[])].map(file=>`<link rel="stylesheet" href="${asset(file)}">`).join('\n    ')}
+    ${active==='home'?`<script src="${asset('campaign.js')}" defer></script><script type="module" src="${asset('home-motion.mjs')}"></script>`:''}
+    <script src="${asset('site.js')}" defer></script>
+  </head><body><a href="#main" class="skip">Skip to content</a><div class="frame">
+    ${navigation(active)}<main id="main">${body}</main>${footer()}</div></body></html>`;
+}
+function practiceFaq(s){
+  if (!questions[s.slug]) return '';
+  const consultingPage = s.slug==='business-consulting';
+  return `<section class="section inset topic-faq" id="faq">
+    <div><span class="kicker">Frequently asked questions</span><h2>${s.name} FAQs</h2>
+      ${consultingPage?'<p class="explanation">From the first conversation to the final handover, here’s how a consulting project works.</p><a class="text-link" href="contact.html?service=Business%20Consulting#brief-form">Ask your own question →</a>':''}</div>
+    ${faq(questions[s.slug])}
+  </section>`;
+}
+function serviceSelect(){
+  const option = s=>`<option value="${search.escape(s.name)}">${search.escape(s.name)}</option>`;
+  return `<div class="field"><label for="project-service">What do you need help with?</label>
+    <select id="project-service" name="service">
+      <option value="Let’s discuss">I’m not sure yet</option>
+      <optgroup label="Service areas">${practices.map(option).join('')}</optgroup>
+      ${practices.map(s=>`<optgroup label="${s.name}">${children(s).map(option).join('')}</optgroup>`).join('')}
+    </select></div>`;
+}
+
 function process(){
   const steps = [
     ['Understand','We review your customers, recent results and the decision you need to make.'],
@@ -157,19 +210,20 @@ const campaignArtwork = `<div class="campaign-print" aria-hidden="true">
 
 const home = `<section class="hero inset agency-hero">
   <div class="intro">
-    <p class="studio-line">Aitia Media <span>/</span> Strategy & digital services</p>
+    <p class="studio-line">Aitia Media <span>/</span> Strategy & growth</p>
     <h1>Business<br><em>consulting.</em></h1>
-    <div class="hero-copy"><p>We help you choose your market, define your offer and reach customers through B2B marketing, brand design, websites and SEO.</p>
+    <div class="hero-copy"><p>We help you decide where to grow and which customers to reach. Then we put the plan to work through B2B campaigns, branding, web development and SEO.</p>
       <div class="actions">${briefLink('Business Consulting','Talk to a consultant')}<a class="btn" href="services.html">Explore services</a></div>
     </div>
   </div>${campaignArtwork}
 </section>
-<div class="divider"></div>${campaignCards(b2b)}
+${consulting.guide()}
 <section class="section inset" id="services">
-  ${sectionHead('Our services','Where can we help?','Start with a business question or choose a specific project for our team.')}
+  ${sectionHead('Our services','Consulting and digital services.','Start with a business question or choose a specific project for our team.')}
   ${serviceGrid()}
   <div class="band"><div><h3>Already have a brief?</h3><p>Find a specific service, from a market review to a new logo.</p></div><a class="btn" href="services.html">Browse all services</a></div>
 </section>
+<div class="divider"></div>${campaignCards(b2b)}
 <section class="section inset">${sectionHead('How we work','From the first question<br>to launch and review.')}${process()}</section>
 <section class="section inset"><div class="section-head"><div><span class="kicker">Selected work</span><h2>Websites for specialist publishers.</h2></div><a class="text-link" href="work.html">See more work</a></div>${projects()}</section>
 <section class="section inset">
@@ -179,8 +233,9 @@ const home = `<section class="hero inset agency-hero">
     <div class="detail-art">${graphic('plan')}</div></div>
 </section>
 <section class="section inset">
-  ${sectionHead('Frequently asked questions','Before we begin.')}
+  <div><span class="kicker">Frequently asked questions</span><h2>Before we begin.</h2><a class="text-link faq-more" href="business-consulting.html#faq">All consulting questions →</a></div>
   ${faq([
+    ['When is business consulting useful?', 'If sales have slowed, a launch is approaching or two markets look equally promising, a consultant can help you compare the options, decide what to test first and agree on a way to measure it.'],
     ['Can we start with consulting alone?','Yes. We can review a business decision, compare your options and give you a plan that your own team can carry out.'],
     ['What if we only need a website, a logo or SEO?','You can start with a single service. Share your current site or brand materials, the audience you serve and what you want to improve.'],
     ['Can you work with our list of target accounts?','Yes. We can plan a B2B campaign around your priority accounts, buyer roles, regions and qualification criteria.'],
@@ -188,7 +243,7 @@ const home = `<section class="hero inset agency-hero">
   ])}
 </section>${cta()}`;
 
-const servicesPage = `${pageHero('Services','Business consulting &<br><span class="red">digital services.</span>','Choose a service to see what’s included, what we’ll need from you and what your team will receive.')}
+const servicesPage = `${pageHero('Services','Consulting &<br><span class="red">digital services.</span>','Choose a service to see what’s included, what we’ll need from you and what your team will receive.')}
 <section class="section inset practice-directory" aria-label="Service directory">
   <div class="category-grid">${practices.slice(0,3).map(directoryCard).join('')}</div>
   <div class="category-grid">${practices.slice(3).map(directoryCard).join('')}</div>
@@ -210,10 +265,10 @@ const about = `${pageHero('About','About <span class="red">Aitia Media.</span>',
 <section class="section inset">${sectionHead('How we work','What to expect.')}${process()}</section>${cta()}`;
 
 const work=`${pageHero('Our work','Websites &<br><span class="red">brand design.</span>','Explore the publishing websites and visual identity work in our portfolio.')}<section class="section inset">${sectionHead('Website development','Sites for specialist readers.')}${projects()}<div class="category-grid" style="margin-top:24px">${[['Fintech Publishers','fintechpublishers.com'],['Martech Publishers','martechpublishers.com'],['SalesTech Publishers','salestechpublishers.com']].map(([n,u])=>`<article class="category-card"><span class="kicker">Website development</span><h3>${n}</h3><a class="text-link" href="https://${u}/" target="_blank" rel="noopener noreferrer">Explore website</a></article>`).join('')}</div></section><section class="section inset"><div class="split"><div><span class="kicker">Creative work</span><h2>SwaadUp brand identity.</h2><p style="margin:24px 0">See how the logo, colours and other visual elements work together in the original design files.</p><a class="btn" href="https://drive.google.com/drive/folders/1XQl9ClGCZy1a7Rsyl90OE4lp7WI1FcJL" target="_blank" rel="noopener noreferrer">View creative archive</a></div><div class="detail-art">${graphic('brand')}</div></div></section>${cta()}`;
-const contact=`${pageHero('Contact','Let’s talk <span class="red">business.</span>','Share the decision you’re facing or the work you need. We’ll use your brief to discuss the scope, timeline and budget.')}<section class="section inset"><div class="contact-grid"><aside class="contact-note"><h2>Talk to Aitia Media</h2><p>Email us directly or prepare a project brief to send from your email app.</p><div class="contact-methods">${contactLinks()}</div></aside><div class="letter"><div class="letter-inner"><div class="letter-top"><span class="mono muted" data-letter-date>Let's get started</span><span class="stamp" aria-hidden="true">✉</span></div><h2 class="letter-title">Hey Aitia,</h2><form id="brief-form"><div class="form-grid"><div class="field"><label for="name">Your name *</label><input id="name" name="name" placeholder="Your full name" autocomplete="name" required maxlength="100"></div><div class="field"><label for="email">Work email *</label><input id="email" name="email" type="email" placeholder="you@company.com" autocomplete="email" required maxlength="254"></div></div><div class="field"><label for="company">Company</label><input id="company" name="company" placeholder="Your company name" autocomplete="organization" maxlength="150"></div><fieldset class="field" style="border:0;padding:0"><legend style="margin-bottom:10px">What do you have in mind?</legend><div class="form-tags">${[...practices.map(s=>s.name),...b2b.map(s=>s.name),'Let’s discuss'].map(n=>`<label><input type="radio" name="service" value="${n}" ${n==='Let’s discuss'?'checked':''}><span>${n}</span></label>`).join('')}</div></fieldset><div class="field"><label for="message">A little about your project *</label><textarea id="message" name="message" required minlength="10" maxlength="1500" placeholder="What would you like to change? Include any deadlines or budget range…"></textarea><span class="counter"><span id="message-count">0</span> / 1500</span></div><div class="form-row"><p>Prepare your brief here, then review it in your email app before sending.</p><button class="btn brand-btn" type="submit">Prepare my brief</button></div><p class="status" id="form-status" role="status"></p><div class="draft-preview" hidden><label for="brief-preview">Your project brief</label><textarea id="brief-preview" readonly aria-label="Prepared project brief"></textarea><div class="actions"><a class="btn primary" id="email-brief" href="mailto:${outreachEmail}">Open email draft</a><button class="btn" id="copy-brief" type="button">Copy brief</button><a class="btn primary" href="https://www.linkedin.com/company/aitiamedia/" target="_blank" rel="noopener noreferrer">Open LinkedIn</a></div></div></form></div></div></div></section>`;
+const contact=`${pageHero('Contact','Let’s talk <span class="red">business.</span>','Share the decision you’re facing or the work you need. We’ll use your brief to discuss the scope, timeline and budget.')}<section class="section inset"><div class="contact-grid"><aside class="contact-note"><h2>Talk to Aitia Media</h2><p>Email us directly or prepare a project brief to send from your email app.</p><div class="contact-methods">${contactLinks()}</div></aside><div class="letter"><div class="letter-inner"><div class="letter-top"><span class="mono muted" data-letter-date>Let's get started</span><span class="stamp" aria-hidden="true">✉</span></div><h2 class="letter-title">Hey Aitia,</h2><form id="brief-form"><div class="form-grid"><div class="field"><label for="name">Your name *</label><input id="name" name="name" placeholder="Your full name" autocomplete="name" required maxlength="100"></div><div class="field"><label for="email">Work email *</label><input id="email" name="email" type="email" placeholder="you@company.com" autocomplete="email" required maxlength="254"></div></div><div class="field"><label for="company">Company</label><input id="company" name="company" placeholder="Your company name" autocomplete="organization" maxlength="150"></div>${serviceSelect()}<div class="field"><label for="message">A little about your project *</label><textarea id="message" name="message" required minlength="10" maxlength="1500" placeholder="What would you like to change? Include any deadlines or budget range…"></textarea><span class="counter"><span id="message-count">0</span> / 1500</span></div><div class="form-row"><p>Prepare your brief here, then review it in your email app before sending.</p><button class="btn brand-btn" type="submit">Prepare my brief</button></div><p class="status" id="form-status" role="status"></p><div class="draft-preview" hidden><label for="brief-preview">Your project brief</label><textarea id="brief-preview" readonly aria-label="Prepared project brief"></textarea><div class="actions"><a class="btn primary" id="email-brief" href="mailto:${outreachEmail}">Open email draft</a><button class="btn" id="copy-brief" type="button">Copy brief</button><a class="btn primary" href="https://www.linkedin.com/company/aitiamedia/" target="_blank" rel="noopener noreferrer">Open LinkedIn</a></div></div></form></div></div></div></section>`;
 const pages = {
-  'index.html':layout('Aitia Media','Business consulting, B2B lead generation, digital marketing, web development, brand identity and SEO from Aitia Media.','home',home),
-  'services.html':layout('Business Consulting & Digital Services','Explore Aitia Media’s consulting, B2B services, SEO, marketing, website development and branding services.','services',servicesPage),
+  'index.html':layout('Aitia Media','Plan your next market, improve sales and reach new customers with Aitia Media’s business consulting, B2B marketing, website design, branding and SEO services.','home',home),
+  'services.html':layout('Consulting, Marketing, Web & SEO Services','Explore Aitia Media’s consulting, B2B services, SEO, marketing, website development and branding services.','services',servicesPage),
   'about.html':layout('About us','Meet Aitia Media and learn how we approach business consulting, marketing, design and web development.','about',about),
   'work.html':layout('Our work','Explore selected websites and brand identity work from Aitia Media.','work',work),
   'contact.html':layout('Contact','Email Aitia Media or prepare a brief for a consulting engagement, website, brand, SEO project or B2B campaign.','contact',contact)
@@ -221,6 +276,9 @@ const pages = {
 function serviceHero(s,parent) {
   const trail = `<a href="services.html">Services</a>${parent ? `<span class="breadcrumbs-separator">/</span><a href="${parent.slug}.html">${parent.name}</a>`:''}`;
   const title = s.slug==='seo' ? 'Search Engine Optimisation <span class="red">(SEO)</span>' : s.name;
+  if(s.slug==='business-consulting') {
+    return pageHero(trail,'Business <span class="red">Consulting</span>', 'We help business owners and sales teams decide which customers to target, where to spend their budget and how to turn an idea into a plan they can test.',briefLink(s.name,s.action)+'<a class="text-link" href="#sample-plan">View a sample plan</a><a class="text-link" href="#faq">Consulting FAQs</a>');
+  }
   return pageHero(trail,title,s.summary,briefLink(s.name,s.action||'Discuss this service') +
     `<a class="text-link" href="${parent ? parent.slug+'.html' : 'services.html'}">${parent ? 'More in '+parent.name : 'All services'}</a>`);
 }
@@ -240,15 +298,17 @@ function relatedServices(items) {
 for (const s of practices) {
   const [exampleHeading,exampleText] = s.example;
   const body = `${serviceHero(s)}${introduction(s)}
-    <section class="section inset">${sectionHead('Choose a service', 'What we offer')}
+    <section class="section inset">${sectionHead('Choose a service', s.slug==='b2b-services'?'B2B campaigns':s.name+' services')}
       <div class="service-grid">${children(s).map(item=>`<a class="category-card related-service" href="${item.slug}.html">
         <h3>${item.name} <span aria-hidden="true">↗</span></h3><p>${item.summary}</p></a>`).join('')}</div>
     </section>
-    <section class="section inset"><div class="split">
+    ${s.slug==='business-consulting' ? consulting.example() : `<section class="section inset"><div class="split">
       <div><span class="kicker">Example project</span><h2>${exampleHeading}</h2></div><p class="example-copy">${exampleText}</p>
-    </div></section>
+    </div></section>`}
+    ${practiceFaq(s)}
     ${relatedServices(s.related.map(practiceBySlug))}${cta(s.name)}`;
-  pages[s.slug+'.html'] = layout(s.slug==='seo'?'Search Engine Optimisation (SEO)':s.name,s.summary,s.slug==='business-consulting'?'consulting':'services',body);
+  const titles = {'business-consulting':'Business Consulting & Growth Strategy', 'b2b-services':'B2B Lead & Demand Generation Services', seo:'SEO Services & Search Optimisation', 'brand-identity':'Brand Strategy, Logo & Identity Design','digital-marketing':'Digital Marketing Services','web-development':'Website & App Development Services'};
+  pages[s.slug+'.html'] = layout(titles[s.slug],s.summary,s.slug==='business-consulting'?'consulting':'services',body);
 }
 for (const s of offerings) {
   const parent = practices.find(p=>p.name===s.group);
@@ -259,6 +319,7 @@ for (const s of offerings) {
       ${sectionHead(s.group,s.features?'How the campaign works':'What’s included')}
       <div class="detail-features">${details.map(([h,p])=>`<article class="feature"><h3>${h}</h3><p>${p}</p></article>`).join('')}</div>
     </section>
+    ${practiceFaq(s)}
     ${s.features?`<section class="section inset">${sectionHead('Before launch','Campaign questions')}${faq([
       ['What should we include in our brief?', 'Share your target industries, buyer roles, regions, account exclusions and timeline. If you have a list of named accounts or content ready for distribution, tell us about it.'],
       ['How do we agree on lead quality?', 'We agree on qualifying questions, required fields and rejection rules with your sales team. We also decide what information should accompany each contact.'],
@@ -280,9 +341,15 @@ for (const [slug, [title, summary, sections]] of Object.entries(policies)) {
 }
 fs.mkdirSync(path.join(root,'dist'),{recursive:true});
 for(const name of ['bfsi','itech'])projectCover(name,800,600);
-for(const [file,html] of Object.entries(pages)){fs.writeFileSync(path.join(root,file),html);fs.writeFileSync(path.join(root,'dist',file),html)}
+function publish(file,content) {
+  fs.writeFileSync(path.join(root,file),content);
+  fs.writeFileSync(path.join(root,'dist',file),content);
+}
+for (const [file, page] of Object.entries(pages)) publish(file,renderPage(file.slice(0,-5),page));
+for (const [file, content] of Object.entries(search.discovery(Object.keys(pages)))) publish(file,content);
+
 fs.copyFileSync(path.join(root,'_redirects'), path.join(root,'dist','_redirects'));
 fs.copyFileSync(path.join(root,'favicon.ico'),path.join(root,'dist','favicon.ico'));
 fs.cpSync(path.join(root,'assets'),path.join(root,'dist','assets'),{recursive:true});
-fs.writeFileSync(path.join(root,'dist','404.html'),layout('Page not found','This page could not be found.','',`${pageHero('404','A little off track.','The page you’re looking for is not here. Let’s get you back to Aitia.', '<a class="btn primary" href="index.html">Back to home</a>')}`));
+fs.writeFileSync(path.join(root,'dist','404.html'),renderPage('404',layout('Page not found','This page could not be found.','',`${pageHero('404','A little off track.','The page you’re looking for is not here. Let’s get you back to Aitia.', '<a class="btn primary" href="index.html">Back to home</a>')}`)));
 console.log(`Built ${Object.keys(pages).length} pages and a 404 page into dist/.`);

@@ -27,19 +27,45 @@
     }, { threshold: 0.2 });
     document.querySelectorAll('.graphic').forEach(graphic => observer.observe(graphic));
   }
-  const form=document.querySelector('#brief-form');
-  if(form){const message=form.querySelector('[name=message]');const counter=form.querySelector('#message-count');message.addEventListener('input',()=>counter.textContent=String(message.value.length));const service=new URLSearchParams(location.search).get('service');if (service && service.length <= 60) {
-      const options = [...form.querySelectorAll('[name=service]')];
-      let option = options.find(input => input.value === service);
-      if (!option) {
-        const label = document.createElement('label');
-        option = document.createElement('input');
-        option.type = 'radio'; option.name = 'service'; option.value = service;
-        const caption = document.createElement('span'); caption.textContent = service;
-        label.append(option, caption); form.querySelector('.form-tags').prepend(label);
-      }
-      option.checked = true;
+  // The server renders every answer as an ordinary anchor target.
+  const guide=document.querySelector('.decision-guide .decisions');
+  if (guide) {
+    const tabs=[...guide.querySelectorAll('a')];
+    const panels=tabs.map(tab=>document.getElementById(tab.hash.slice(1)));
+    guide.setAttribute('role','tablist');
+    guide.setAttribute('aria-labelledby','decision-title');
+    guide.setAttribute('aria-orientation','vertical');
+    function choose(index){
+      tabs.forEach((tab,i)=>{
+        tab.tabIndex=i===index?0:-1;
+        tab.setAttribute('aria-selected',String(i===index));
+        panels[i].hidden=i!==index;
+      });
     }
+    tabs.forEach((tab,i)=>{
+      tab.setAttribute('role','tab');
+      tab.setAttribute('aria-controls',panels[i].id);
+      panels[i].setAttribute('role','tabpanel');
+      panels[i].setAttribute('aria-labelledby',tab.id);
+      panels[i].tabIndex=0;
+      tab.addEventListener('click',event=>{
+        event.preventDefault();
+        choose(i);
+      });
+      tab.addEventListener('keydown',event=>{
+        const next={ArrowDown:(i+1)%tabs.length,ArrowUp:(i+tabs.length-1)%tabs.length,Home:0,End:tabs.length-1,' ':i}[event.key];
+        if (next===undefined) return;
+        event.preventDefault();
+        choose(next);
+        tabs[next].focus();
+      });
+    });
+    choose(Math.max(0,tabs.findIndex(tab=>tab.hash===location.hash)));
+  }
+  const form=document.querySelector('#brief-form');
+  if(form){const message=form.querySelector('[name=message]');const counter=form.querySelector('#message-count');message.addEventListener('input',()=>counter.textContent=String(message.value.length));const service=new URLSearchParams(location.search).get('service');
+    const select = form.elements.namedItem('service');
+    if (service && [...select.options].some(option=>option.value===service)) select.value=service;
     form.addEventListener('input',()=> {
       document.querySelector('.draft-preview').hidden = true;
       document.querySelector('#form-status').textContent = '';

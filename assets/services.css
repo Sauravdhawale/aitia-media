@@ -42,10 +42,8 @@
 .related-service h3 { display: flex; align-items: start; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
 .related-service:is(:hover,:focus-visible) h3, .service-card:is(:hover,:focus-visible) .text-link { color: var(--brand); }
 .service-card:is(:hover,:focus-visible) .text-link { border-color: currentColor; }
-.form-tags span { font-size: 13px; padding: 8px 12px; }
 .field label, .field legend, .form-row p { font-size: 14px; }
 .field, .letter, .contact-note, .contact-grid > * { min-width: 0; }
-.form-tags input[type=radio] { width: 1px; height: 1px; padding: 0; }
 #brief-form { scroll-margin-top: 12px; }
 .footer .site-directory .footer-column .kicker { font-size: 11px; }
 .site-directory .footer-brand p { font-size: 14px; }
@@ -77,7 +75,7 @@
   .section .service-grid { grid-template-columns: 1fr; }
   .frame .detail-features { grid-template-columns: 1fr; }
   .section .process { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .field input, .field textarea { font-size: 16px; }
+  .field input, .field textarea, .field select { font-size: 16px; }
 }
 @media (max-width: 680px) {
   .category-grid { grid-template-columns: 1fr; }
@@ -107,4 +105,75 @@
 }
 @media (prefers-reduced-motion:reduce) {
   .practice-card li a span, .related-service h3 span { transition: none; }
+}
+
+/* The question list remains usable as anchor links without scripting. */
+.decision-guide, .topic-faq {
+  display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+  gap: clamp(28px, 5vw, 80px); align-items: start;
+}
+.decision-guide { align-items: center; }
+.decisions { margin-top: 24px; }
+.decisions a {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 18px; min-height: 56px; padding-block: 14px; line-height: 1.3;
+  border-top: 1px solid var(--border); font-size: clamp(16px,1.4vw,19px); letter-spacing: -.025em;
+}
+.decisions a:last-child { border-bottom: 1px solid var(--border); }
+.decisions a span { font-size: 20px; color: var(--muted); transition: transform .25s; }
+.decisions a:is(:hover,[aria-selected=true]), .decisions a[aria-selected=true] span { color: var(--brand); }
+.decisions a[aria-selected=true] span { transform: rotate(45deg); }
+.decisions a[aria-selected=true] { font-weight: 600; }
+.answer {
+  position: relative; padding: clamp(20px,3vw,36px); isolation: isolate; overflow: hidden;
+  border: 1px solid var(--border); border-radius: 20px; background: var(--surface);
+}
+.answer::after {
+  content: ""; position: absolute; z-index: -1; width: 146px; height: 96px; right: -28px; top: -40px;
+  border-radius: 50%; transform: rotate(-24deg);
+  background: repeating-radial-gradient(ellipse at 95% 100%,transparent 0 5px,var(--brand) 5px 6px);
+  opacity: .32;
+}
+.answer-stack { display: grid; gap: 16px; }
+.answer .kicker { color: var(--brand); }
+.answer h3 { font-size: clamp(24px,2.3vw,32px); letter-spacing: -.04em; }
+.answer ol { padding: 0; margin: 20px 0 24px; list-style: none; counter-reset: steps; }
+.answer li { display: flex; gap: 14px; font-size: 15px; line-height: 1.5; counter-increment: steps; }
+.answer li+li { margin-top: 14px; }
+.answer li::before { content: counter(steps, decimal-leading-zero); color: var(--brand); font: 12px/1.9 'Geist Mono', monospace; }
+.answer .text-link span { margin-left: 6px; color: var(--brand); }
+.sample-plan dl { margin: 18px 0 0; }
+.sample-plan dl div { display: grid; grid-template-columns: 25% 1fr; gap: 16px; border-top: 1px solid var(--border); padding-block: 12px; }
+.sample-plan dt { color: var(--muted); }
+.sample-plan dd { margin: 0; font-size: 15px; }
+.topic-faq { grid-template-columns: minmax(0,.78fr) minmax(0,1.22fr); }
+.topic-faq .faq { width: 100%; margin: 0; max-width: none; }
+.topic-faq .faq details:first-child { padding-top: 0; }
+.faq details p { font-size: 15px; line-height: 1.65; }
+.faq-more { margin-top: 18px; }
+#project-service { text-overflow: ellipsis; min-height: 48px; }
+.page-hero h1, .hero h1, .hero h1 em { font-kerning: normal; }
+.frame .page-hero h1 { letter-spacing: -.045em; }
+@media(max-width:760px){
+  .decision-guide, .topic-faq { grid-template-columns: 1fr; }
+  .decisions { margin-top: 16px; }
+  .decisions a { min-height: 48px; padding-block: 10px; }
+  .answer::after { width: 118px; }
+  .faq summary { font-size: 17px; gap: 14px; }
+  .sample-plan dl div { grid-template-columns: 1fr; gap: 4px; }
+}
+@media(min-width:900px) {
+  .topic-faq>div:first-child { position: sticky; top: 32px; }
+}
+
+@media(max-width: 440px) {
+  .page-hero .actions { align-items: center; }
+  .frame .page-hero h1 { text-wrap: balance; overflow-wrap: normal; font-size: clamp(33px,9.6vw,40px); }
+  .sample-plan h3, .answer h3, .topic-faq h2 { text-wrap: balance; }
+  .frame .page-hero p { text-wrap: pretty; }
+  .practice-card h2 { text-wrap: balance; }
+  .category-card h3 { overflow-wrap: anywhere; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .decisions a span { transition: none; }
 }

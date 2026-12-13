@@ -9,16 +9,39 @@ const home = readPage('index');
 const contact = readPage('contact');
 for(const {name,slug} of require('./practices.cjs')){
   if(!home.includes(`class="service-card" href="${slug}.html"`)) errors.push(`Missing home card for ${name}`);
-  if(!contact.includes(`name="service" value="${name}"`)) errors.push(`Missing contact choice for ${name}`);
+  if(!contact.includes(`<option value="${name}"`)) errors.push(`Missing contact choice for ${name}`);
 }
 const services = [...new Set([...directory.matchAll(/href="([\w-]+)\.html"/g)].map(match=>match[1]))].filter(x=>!['contact','index'].includes(x));
 for(const slug of services){
   const content = readPage(slug);
   const choice = content.match(/contact\.html\?service=([^"#]+)#brief-form/);
   const heading = content.match(/<h1[^>]*>(.*?)<\/h1>/)?.[1].replace(/<[^>]*>/g,'');
-  if(!choice || !heading?.includes(decodeURIComponent(choice[1]))) errors.push(`Check contact choice for ${slug}`);
+  if(!choice || !heading?.includes(decodeURIComponent(choice[1])) || !contact.includes(`<option value="${decodeURIComponent(choice[1]).replaceAll('&','&amp;')}"`)) errors.push(`Check contact choice for ${slug}`);
 }
 for(const [,slug] of require('./catalog.cjs')) if(!services.includes(slug))errors.push(`Missing directory link to ${slug}`);
 new vm.Script(fs.readFileSync(path.join(root,'assets','campaign.js'),'utf8'));
+const sitemap=fs.readFileSync(path.join(root,'sitemap.xml'),'utf8');
+const urls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match=>match[1]);
+const titles=new Set(), descriptions=new Set();
+if(urls.length!==count-1 || new Set(urls).size!==urls.length) errors.push('Check sitemap count');
+if(!fs.readFileSync(path.join(root,'robots.txt'),'utf8').includes('Sitemap: https://aitiamedia.com/sitemap.xml'))errors.push('Sitemap declaration missing');
+for (const file of fs.readdirSync(root).filter(file=>file.endsWith('.html'))) {
+  const slug=file.slice(0,-5);
+  const html=readPage(slug);
+  if (slug==='404') {
+    if(!html.includes('name="robots" content="noindex"')) errors.push('404 must be excluded');
+    continue;
+  }
+  const url='https://aitiamedia.com/'+(slug==='index'?'':slug);
+  if (!urls.includes(url)||!html.includes(`<link rel="canonical" href="${url}">`)||!html.includes(`property="og:url" content="${url}"`)) errors.push(`Check the canonical URL for ${slug}`);
+  const title=html.match(/<title>([^<]+)<\/title>/)?.[1];
+  const desc=html.match(/name="description" content="([^"]+)"/)?.[1];
+  if(!title||!desc||titles.has(title)||descriptions.has(desc)) errors.push(`Check title/description for ${slug}`);
+  titles.add(title);
+  descriptions.add(desc);
+  const graph=JSON.parse(html.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1])['@graph'];
+  if(!graph.some(n=>n.url===url&&n['@id']===url+'#page'))errors.push(`Check WebPage URL for ${slug}`);
+  if(services.includes(slug)&&!graph.some(n=>n['@type']==='Service'&&n.url===url))errors.push(`Missing Service for ${slug}`);
+}
 if(errors.length){console.error(errors.join('\n'));process.exit(1)}
-console.log(`Passed: ${count} pages, ${services.length} service enquiry links, navigation, assets, unique IDs, headings and JS syntax.`);
+console.log(`Passed: ${count} pages, ${services.length} service enquiry links, navigation, assets, unique IDs, headings, JS syntax, sitemap, metadata and structured data.`);
