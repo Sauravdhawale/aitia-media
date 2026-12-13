@@ -43,5 +43,12 @@ for (const file of fs.readdirSync(root).filter(file=>file.endsWith('.html'))) {
   if(!graph.some(n=>n.url===url&&n['@id']===url+'#page'))errors.push(`Check WebPage URL for ${slug}`);
   if(services.includes(slug)&&!graph.some(n=>n['@type']==='Service'&&n.url===url))errors.push(`Missing Service for ${slug}`);
 }
+for(const asset of ['aitia-summit.webp','aitia-compass.webp']){
+  const bytes=fs.readFileSync(path.join(root,'assets',asset));
+  if(bytes.toString('ascii',8,12)!=='WEBP'||!home.includes('assets/'+asset)) errors.push('Check homepage illustration '+asset);
+}
+for (const file of ['robots.txt','sitemap.xml']){
+  if(!fs.readFileSync(path.join(root,file)).equals(fs.readFileSync(path.join(root,'..',file)))) errors.push('Outdated '+file);
+}
 if(errors.length){console.error(errors.join('\n'));process.exit(1)}
 console.log(`Passed: ${count} pages, ${services.length} service enquiry links, navigation, assets, unique IDs, headings, JS syntax, sitemap, metadata and structured data.`);

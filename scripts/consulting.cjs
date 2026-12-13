@@ -25,12 +25,12 @@ const questions = [
   }
 ];
 function guide(arrow){
-  return `<section class="section inset decision-guide" id="start" aria-labelledby="decision-title">
-    <div><span class="kicker">Business consulting</span><h2 id="decision-title">What’s holding you back?</h2>
+  return `<section class="home-block decision-guide" id="start" aria-labelledby="decision-title">
+    <div><span class="field-label">Common challenges</span><h2 id="decision-title">What’s holding <em>you back?</em></h2>
       <div class="decisions">${questions.map((q,i)=>`<a href="#answer-${i}" id="prompt-${i}">${q.question}<span aria-hidden="true">${arrow}</span></a>`).join('')}</div>
     </div>
     <div class="answer-stack">${questions.map((q,i)=>`<article id="answer-${i}" class="answer">
-      <span class="kicker">First steps &nbsp; / &nbsp; 0${i+1}</span>
+      <span class="kicker">Action plan &nbsp; / &nbsp; 0${i+1}</span>
       <h3>${q.heading}</h3><ol>${q.steps.map(text=>`<li>${text}</li>`).join('')}</ol>
       <a class="text-link" href="${q.link}.html">${q.action} <span aria-hidden="true">→</span></a>
     </article>`).join('')}</div>

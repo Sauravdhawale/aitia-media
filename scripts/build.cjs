@@ -1,4 +1,4 @@
-const campaignCards = require('./campaign-cards.cjs');
+const homepage = require('./home.cjs');
 const catalog = require('./catalog.cjs');
 const policies = require('./policies.cjs');
 
@@ -47,9 +47,9 @@ function navigation(active) {
   ];
   const menu = links.map(([key,slug,label])=>`<a href="${slug}.html"${active===key?' aria-current="page"':''}>${label}</a>`).join('');
   return `<header class="masthead inset">${logo()}
-    <nav class="nav" aria-label="Main navigation">${menu}
+    <nav class="nav" aria-label="Main navigation">${active==='home'?`<div class="main-links">${menu}</div>`:menu}
       <button class="menu-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open navigation menu">Menu</button>
-      <a class="nav-cta" href="contact.html"${active==='contact'?' aria-current="page"':''}>Let's talk</a>
+      <a class="nav-cta" href="contact.html"${active==='contact'?' aria-current="page"':''}>Let's talk${active==='home'?arrow:''}</a>
       <button class="theme-toggle" aria-label="Switch to dark mode">☾</button>
     </nav>
     <nav class="mobile-menu" id="mobile-menu" aria-label="Mobile navigation">
@@ -117,16 +117,16 @@ function renderPage(slug,{title,desc,active,body}){
     <title>${search.escape(title)}</title>
     <meta name="description" content="${search.escape(desc)}">
     ${search.head(slug,title,desc,service,parent,outreachEmail)}
-    <meta name="theme-color" content="#F2F3F5">
+    <meta name="theme-color" content="${active==='home'?'#fafaf8':'#F2F3F5'}">
     <link rel="icon" href="favicon.ico?v=3" sizes="16x16 32x32 48x48">
     <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=3">
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=3">
     <link rel="preload" href="assets/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin>
     <script>try{let t=localStorage.getItem('aitia-theme')||'light';document.documentElement.dataset.theme=t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t}catch(e){}</script>
-    ${['theme.css','layout.css','services.css',...(active==='home'?['campaign.css']:[])].map(file=>`<link rel="stylesheet" href="${asset(file)}">`).join('\n    ')}
+    ${['theme.css','layout.css','services.css',...(active==='home'?['homepage.css']:[])].map(file=>`<link rel="stylesheet" href="${asset(file)}">`).join('\n    ')}
     ${active==='home'?`<script src="${asset('campaign.js')}" defer></script><script type="module" src="${asset('home-motion.mjs')}"></script>`:''}
     <script src="${asset('site.js')}" defer></script>
-  </head><body><a href="#main" class="skip">Skip to content</a><div class="frame">
+  </head><body${active==='home'?' class="home-page"':''}><a href="#main" class="skip">Skip to content</a><div class="frame">
     ${navigation(active)}<main id="main">${body}</main>${footer()}</div></body></html>`;
 }
 function practiceFaq(s){
@@ -187,13 +187,6 @@ function serviceBadge(s){
   return `<div class="service-icon">${icon(s.icon)}</div>`;
 }
 
-function serviceGrid(){
-  return `<div class="service-grid">${practices.map(s=>`<a class="service-card" href="${s.slug}.html">
-    ${serviceBadge(s)}<h3>${s.name}</h3><p>${s.summary}</p>
-    <span class="text-link">Explore ${s.name} <span aria-hidden="true">${arrow}</span></span>
-  </a>`).join('')}</div>`;
-}
-
 function directoryCard(s) {
   return `<article class="category-card practice-card"${s.slug==='digital-marketing'?' id="creative"':''}>
     <div class="practice-heading">${serviceBadge(s)}<h2><a href="${s.slug}.html">${s.name}</a></h2></div>
@@ -203,46 +196,7 @@ function directoryCard(s) {
   </article>`;
 }
 
-const campaignArtwork = `<div class="campaign-print" aria-hidden="true">
-  <div class="print-sheet research-sheet"><small>Aitia / Research</small><strong>Client<br>brief</strong><div class="brief-lines"></div></div>
-  <div class="print-sheet guide-sheet"><small>Aitia Media / Strategy</small><strong>Growth<br><i>plan.</i></strong><div class="print-fan"></div></div>
-  <div class="print-ticket"><img src="assets/favicon-32.png" width="24" height="24" alt=""><span>Market review</span><i></i></div>
-</div>`;
-
-const home = `<section class="hero inset agency-hero">
-  <div class="intro">
-    <p class="studio-line">Aitia Media <span>/</span> Strategy & growth</p>
-    <h1>Business<br><em>consulting.</em></h1>
-    <div class="hero-copy"><p>We help you decide where to grow and which customers to reach. Then we put the plan to work through B2B campaigns, branding, web development and SEO.</p>
-      <div class="actions">${briefLink('Business Consulting','Talk to a consultant')}<a class="btn" href="services.html">Explore services</a></div>
-    </div>
-  </div>${campaignArtwork}
-</section>
-${consulting.guide(arrow)}
-<section class="section inset" id="services">
-  ${sectionHead('Our services','Consulting and digital services.','Start with a business question or choose a specific project for our team.')}
-  ${serviceGrid()}
-  <div class="band"><div><h3>Already have a brief?</h3><p>Find a specific service, from a market review to a new logo.</p></div><a class="btn" href="services.html">Browse all services</a></div>
-</section>
-<div class="divider"></div>${campaignCards(b2b,arrow)}
-<section class="section inset">${sectionHead('How we work','From the first question<br>to launch and review.')}${process()}</section>
-<section class="section inset"><div class="section-head"><div><span class="kicker">Selected work</span><h2>Websites for specialist publishers.</h2></div><a class="text-link" href="work.html">See more work</a></div>${projects()}</section>
-<section class="section inset">
-  <div class="split"><div><span class="kicker">About Aitia Media</span><h2>What happens after<br>the strategy meeting?</h2>
-    <p class="explanation">Our consultants work with the people who design your brand, build your website and run your campaigns. If the plan calls for a new offer, we can carry it through to the first landing page and sales conversation.</p>
-    <a class="text-link" href="about.html">How our team works</a></div>
-    <div class="detail-art">${graphic('plan')}</div></div>
-</section>
-<section class="section inset">
-  <div><span class="kicker">Frequently asked questions</span><h2>Before we begin.</h2><a class="text-link faq-more" href="business-consulting.html#faq">All consulting questions →</a></div>
-  ${faq([
-    ['When is business consulting useful?', 'If sales have slowed, a launch is approaching or two markets look equally promising, a consultant can help you compare the options, decide what to test first and agree on a way to measure it.'],
-    ['Can we start with consulting alone?','Yes. We can review a business decision, compare your options and give you a plan that your own team can carry out.'],
-    ['What if we only need a website, a logo or SEO?','You can start with a single service. Share your current site or brand materials, the audience you serve and what you want to improve.'],
-    ['Can you work with our list of target accounts?','Yes. We can plan a B2B campaign around your priority accounts, buyer roles, regions and qualification criteria.'],
-    ['How do we agree on timing and cost?','Send a brief with your goal, budget range and preferred launch date. We’ll discuss the scope, deliverables, fees and schedule with you before work begins.']
-  ])}
-</section>${cta()}`;
+const home = homepage({practices,children,arrow,icon,faq,briefLink});
 
 const servicesPage = `${pageHero('Services','Consulting &<br><span class="red">digital services.</span>','Choose a service to see what’s included, what we’ll need from you and what your team will receive.')}
 <section class="section inset practice-directory" aria-label="Service directory">
