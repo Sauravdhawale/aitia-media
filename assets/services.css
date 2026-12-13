@@ -1,0 +1,110 @@
+/* Keep the shared rails, type, paper surfaces and brand colours. */
+:root { --muted: #626266; }
+.frame .page-hero, .frame main > .section {
+  padding-inline: max(clamp(16px, 3vw, 44px), (100% - 1180px)/2);
+}
+.page-hero h1 { text-wrap: balance; }
+.page-hero p { max-width: 58ch; }
+.page-hero .actions { gap: 18px; }
+.page-hero .breadcrumb { font-size: 13px; }
+.page-hero .breadcrumb a { text-underline-offset: 4px; text-decoration: underline var(--border); }
+.page-hero .breadcrumb a:hover { text-decoration-color: currentColor; }
+.explanation { margin-block: 20px; line-height: 1.7; max-width: 55ch; }
+.example-copy { font-size: 17px; line-height: 1.65; max-width: 58ch; }
+.detail-intro p, .feature p, .related-service p, .practice-card p { font-size: 15px; line-height: 1.55; }
+.detail-art .tag-list { justify-content: center; }
+.brief-links { gap: 14px 24px; }
+.brief-links .text-link { font-size: 15px; }
+.section-head:has(+ .detail-features) { margin-bottom: 24px; }
+.category-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.practice-directory .category-grid + .category-grid { margin-top: 16px; }
+.practice-card { display: flex; flex-direction: column; min-width: 0; padding: clamp(18px, 2vw, 28px); }
+.practice-heading { display: flex; align-items: center; gap: 14px; }
+.practice-heading h2 { margin: 0; letter-spacing: -.035em; font-size: clamp(20px, 1.8vw, 24px); line-height: 1.12; }
+.practice-heading a:hover { color: var(--brand); }
+.practice-heading .service-icon {
+  flex: 0 0 40px; height: 40px; display: grid; place-items: center;
+  background: var(--canvas); color: var(--brand); border-radius: 10px; border: 1px solid var(--border);
+}
+.practice-card p { margin-block: 16px 20px; }
+.practice-card ul { margin: 0 0 22px; color: var(--text); }
+.practice-card li { border-top: 1px solid var(--border); }
+.practice-card li a {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  min-height: 44px; line-height: 1.3; text-decoration: none; font-size: 15px;
+}
+.practice-card li a span, .related-service h3 span { color: var(--muted); transition: transform .25s, color .25s; }
+.practice-card li a:is(:hover,:focus-visible) span,
+.related-service:is(:hover,:focus-visible) h3 span { transform: translate(2px,-2px); color: var(--brand); }
+.practice-card .text-link { display: inline-flex; gap: 8px; font-size: 14px; font-weight: 500; align-self: start; margin-top: auto; }
+.practice-card .text-link span, .service-card .text-link span { color: var(--brand); }
+.practice-card:focus-within, .practice-card:hover, .related-service:is(:hover,:focus-visible) { border-color: color-mix(in srgb,var(--text) 32%,var(--border)); }
+.related-service h3 { display: flex; align-items: start; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.related-service:is(:hover,:focus-visible) h3, .service-card:is(:hover,:focus-visible) .text-link { color: var(--brand); }
+.service-card:is(:hover,:focus-visible) .text-link { border-color: currentColor; }
+.form-tags span { font-size: 13px; padding: 8px 12px; }
+.field label, .field legend, .form-row p { font-size: 14px; }
+.field, .letter, .contact-note, .contact-grid > * { min-width: 0; }
+.form-tags input[type=radio] { width: 1px; height: 1px; padding: 0; }
+#brief-form { scroll-margin-top: 12px; }
+.footer .site-directory .footer-column .kicker { font-size: 11px; }
+.site-directory .footer-brand p { font-size: 14px; }
+@media (min-width: 961px) {
+  .practice-card p { min-height: 4.65em; }
+}
+@media (min-width: 681px) and (max-width: 960px) {
+  .practice-directory { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+  .practice-directory .category-grid { display: contents; }
+  .practice-heading { gap: 10px; }
+  .practice-card p { min-height: 4.65em; }
+  .contact-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  .form-grid { grid-template-columns: 1fr; gap: 0; }
+  .form-row { flex-wrap: wrap; }
+  .form-row p { max-width: none; }
+  .feature, .related-service { padding: 18px; }
+}
+@media (max-width: 760px) {
+  .masthead .nav > a:not(.nav-cta) { display: none; }
+  .masthead .nav .menu-toggle { display: inline-block !important; }
+  .frame .mobile-menu.open {
+    display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px;
+    padding: 10px; background: var(--surface); border-radius: 18px; border: 1px solid var(--border);
+  }
+  .mobile-menu a { padding: 12px 8px; border-radius: 10px; }
+  .mobile-menu a:hover, .mobile-menu a[aria-current=page] { color: var(--brand); background: var(--canvas); }
+  .frame .masthead { min-height: 68px; }
+  .section .split, .section .detail-intro { grid-template-columns: 1fr; gap: 24px; }
+  .section .service-grid { grid-template-columns: 1fr; }
+  .frame .detail-features { grid-template-columns: 1fr; }
+  .section .process { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .field input, .field textarea { font-size: 16px; }
+}
+@media (max-width: 680px) {
+  .category-grid { grid-template-columns: 1fr; }
+  .practice-card .text-link { padding-block: 8px; }
+  .frame .page-hero { padding-block: 32px 36px; }
+  .page-hero h1 { font-size: clamp(38px, 10vw, 52px); letter-spacing: -.055em; margin-block: 18px; }
+  .frame .page-hero .actions { gap: 16px; }
+  .frame .section-head { align-items: start; flex-wrap: wrap; gap: 12px; }
+  .section-head p { max-width: 46ch; font-size: 14px; }
+  .example-copy { font-size: 16px; }
+  .form-row { flex-direction: column; align-items: start; gap: 12px; }
+  .form-row p { max-width: none; }
+  .footer .site-directory .footer-column:last-child { grid-column: 1/-1; }
+  .footer .site-directory .compliance-links { grid-column: 1/-1; display: flex; flex-wrap: wrap; column-gap: 18px; }
+  .footer .site-directory .compliance-links h2 { width: 100%; }
+  .footer .site-directory { grid-template-columns: .78fr 1.22fr; }
+  .frame .masthead { padding-inline: 10px; }
+  .masthead .nav .nav-cta, .masthead .nav .menu-toggle { padding-inline: 9px; }
+}
+@media (max-width: 360px) {
+  .masthead .brand img { width: 26px; height: 26px; }
+  .masthead .wordmark { font-size: 16px; }
+  .masthead .nav .nav-cta, .masthead .nav .menu-toggle { padding-inline: 7px; font-size: 13px; }
+  .mobile-menu a { padding-inline: 4px; font-size: 13px; }
+  .page-hero h1 { font-size: 34px; }
+  .process article h3 { overflow-wrap: anywhere; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .practice-card li a span, .related-service h3 span { transition: none; }
+}

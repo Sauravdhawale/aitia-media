@@ -13,7 +13,7 @@
 .campaign-card:nth-child(2) { grid-column:span 5; }
 .campaign-card:hover,.campaign-card:focus-within { border-color:var(--art-line); }
 .campaign-heading span { font-size:11px; text-transform:uppercase; letter-spacing:.075em; color:var(--muted); }
-.campaign-heading h3 { margin:5px 0 0; font-size:clamp(18px,1.5vw,22px); }
+.campaign-heading h2 { margin:5px 0 0; font-size:clamp(18px,1.5vw,22px);letter-spacing:-.03em; }
 .campaign-card .scene { width:100%; height:clamp(145px,15vw,212px); margin:auto; stroke:var(--art-line); color:var(--art-line); }
 .campaign-card:first-child .scene { height:clamp(160px,18vw,238px); }
 .scene .paper { fill:var(--surface); }
@@ -86,10 +86,10 @@
 .print-sheet small { display:block; font-size:clamp(7px,2cqw,11px); }
 .print-sheet strong { display:block; font-weight:500; letter-spacing:-.065em; line-height:.91; }
 .research-sheet { inset:9% 36% 15% 8%; transform:rotate(-12deg); background:#e3dfd5; color:#201d1c; }
-.research-sheet strong { font-size:10cqw; margin-top:14%; }
+.research-sheet strong { font-size:9cqw; margin-top:14%; }
 .brief-lines { height:26%; margin-top:10%; background:repeating-linear-gradient(0deg,transparent 0 8px,#8e887c 8px 9px); }
 .guide-sheet { inset:8% 10% 11% 36%; transform:rotate(8deg); color:#fff4e6; background:#ae1023; }
-.guide-sheet strong { position:relative; z-index:1; font:500 10cqw/.86 Georgia,serif; margin-top:15%; letter-spacing:-.075em; }
+.guide-sheet strong { position:relative; z-index:1; font:500 11.4cqw/.88 Georgia,serif; margin-top:12%; letter-spacing:-.065em; }
 .guide-sheet i { white-space:nowrap; }
 .print-fan { position:absolute; inset:58% -20% -20% 8%; border-radius:50%; transform:rotate(-25deg); background:repeating-radial-gradient(ellipse at 95% 100%,transparent 0 6px,#fff3d4 6px 7px); }
 .print-ticket { position:absolute; display:flex;align-items:center;gap:5%; left:15%;bottom:5%;width:51%;padding:3%;transform:rotate(-5deg);background:#fffaf1;color:#24201c;border:1px solid #29241f; }
@@ -101,7 +101,7 @@
 .campaign-card .scene { stroke-width:1.15; }
 .campaign-card .paper { fill:color-mix(in srgb,var(--surface) 94%,var(--text)); }
 .campaign-card:first-child .column:last-child .paper { fill:color-mix(in srgb,var(--surface) 82%,var(--brand));stroke:var(--brand); }
-.campaign-heading h3 { max-width:28ch; line-height:1.15; }
+.campaign-heading h2 { max-width:28ch; line-height:1.15; }
 .dock-area { gap:10px; }.dock-area [data-dock-label]{font-weight:500;color:var(--text);font-size:15px}
 .dock-open { text-underline-offset:5px; padding:6px; }
 .clockline time { font-variant-numeric:tabular-nums; color:var(--text); }
@@ -151,7 +151,7 @@
 .service-directory i {font-style:normal;color:var(--muted)}
 .service-directory a:hover,.service-directory a:focus-visible {color:var(--brand)}
 #main>.section.inset {padding-inline:max(clamp(16px,3vw,44px),calc((100% - 1060px)/2));padding-block:clamp(32px,5vw,68px)}
-#main .service-card {min-height:0;padding:24px;display:grid;grid-template-columns:42px minmax(0,1fr);column-gap:16px;align-content:start}
+#main .service-card {min-height:0;padding:24px;display:grid;grid-template-columns:42px minmax(0,1fr);grid-template-rows:auto 1fr auto;column-gap:16px;align-content:start}
 #main .service-card .service-icon {grid-row:span 3;margin:0!important;background:var(--canvas)}
 #main .service-card p {max-width:48ch;margin:8px 0 16px}
 #main .service-card .text-link {justify-self:start;font-size:14px}
@@ -173,3 +173,50 @@
 }
 @media(prefers-reduced-motion:reduce){.brief-route:after{animation:none}}
 .campaign-grid[data-paused] .brief-route:after,.campaign-grid[data-offscreen] .brief-route:after{animation-play-state:paused}
+
+/* Keep the brief and guide readable when the hero stacks. */
+.agency-hero h1 { margin-top: 0; line-height: 1; }
+.agency-hero h1 em { letter-spacing: -.055em; }
+.agency-hero .hero-copy p { max-width: 45ch; text-wrap: pretty; }
+.agency-hero .actions .btn { font-size: 15px; }
+#main .service-card p { font-size: 15px; }
+.brief-cover strong { font-size: clamp(27px, 2.5vw, 37px); }
+.mini-guide b { font-size: 26px; }
+@media(max-width: 1040px) {
+  .agency-hero .actions { gap: 8px; }
+  .agency-hero .actions .btn { padding-inline: 14px; font-size: 14px; }
+  .campaign-card { padding: 16px; }
+  .service-directory a { font-size: 13px; gap: 6px; }
+}
+@media(max-width: 760px) {
+  .frame .agency-hero { grid-template-columns: minmax(0,1fr); padding: 32px 18px 20px; }
+  .studio-line { font-size: 10px; letter-spacing: .06em; margin-bottom: 16px; }
+  .studio-line span { margin-inline: 2px; }
+  .agency-hero h1 { font-size: clamp(52px, 14.5vw, 74px); margin-bottom: 18px; }
+  .hero-copy .actions { margin-top: 20px; }
+  .campaign-print { width: min(100%,360px); aspect-ratio: 1.46; margin-top: 6px; }
+  #main .service-card { padding: 20px; grid-template-columns: minmax(0,1fr); grid-template-rows: auto; gap: 0; }
+  #main .service-card .service-icon { grid-row: auto; margin-bottom: 14px!important; }
+  #main .service-card p { margin-bottom: 16px; }
+  .brief-art, .distribution { padding-inline: 4px; }
+  .account-list { padding: 10px; }
+  .controls button, .motion-control { min-height: 40px; padding-inline: 6px; }
+  .campaign-heading h2 { max-width: none; }
+  .brief-cover { padding: 12px; }
+  #main .process article { padding: 16px 12px; }
+}
+@media(max-width: 440px) {
+  .agency-hero .actions .btn { padding-inline: 12px; font-size: 13px; }
+  .campaign-print { max-width: 330px; }
+  .service-directory a { font-size: 15px; }
+  .brief-art { min-height: 165px; }
+}
+@media(max-width: 354px) {
+  .agency-hero .actions .btn { padding-inline: 8px; font-size: 12px; }
+  .frame .agency-hero { padding-inline: 14px; }
+  .studio-line { font-size: 9px; }
+  .campaign-print small { font-size: 6px; }
+  .campaign-card { padding: 12px; }
+  #main .process { grid-template-columns: 1fr; }
+  #main .process article+article { border-inline-start: 0; border-top: 1px solid var(--border); }
+}

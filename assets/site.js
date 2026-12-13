@@ -13,7 +13,7 @@
   menuButton?.addEventListener('click',()=>{const open=!menu.classList.contains('open');menu.classList.toggle('open',open);menuButton.setAttribute('aria-expanded',String(open));menuButton.setAttribute('aria-label',open?'Close navigation menu':'Open navigation menu');menuButton.textContent=open?'Close':'Menu'});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu?.classList.contains('open')){closeMenu();menuButton.focus()}});
   document.addEventListener('click',e=>{if(!menu?.contains(e.target)&&!menuButton?.contains(e.target))closeMenu()});
-  matchMedia('(min-width:681px)').addEventListener('change',e=>{if(e.matches)closeMenu()});
+  matchMedia('(min-width:761px)').addEventListener('change',e=>{if(e.matches)closeMenu()});
   document.querySelectorAll('[data-year]').forEach(el=>el.textContent=new Date().getFullYear());
   const date=document.querySelector('[data-letter-date]');if(date)date.textContent=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
   if ('IntersectionObserver' in window) {
@@ -36,10 +36,14 @@
         option = document.createElement('input');
         option.type = 'radio'; option.name = 'service'; option.value = service;
         const caption = document.createElement('span'); caption.textContent = service;
-        label.append(option, caption); form.querySelector('.form-tags').append(label);
+        label.append(option, caption); form.querySelector('.form-tags').prepend(label);
       }
       option.checked = true;
     }
+    form.addEventListener('input',()=> {
+      document.querySelector('.draft-preview').hidden = true;
+      document.querySelector('#form-status').textContent = '';
+    });
     form.addEventListener('submit',e=>{e.preventDefault();if(!form.reportValidity())return;const data=new FormData(form);const text=`AITIA MEDIA — PROJECT BRIEF\n\nName: ${data.get('name')}\nWork email: ${data.get('email')}\nCompany: ${data.get('company')||'Not provided'}\nService: ${data.get('service')||'Let’s discuss'}\n\n${data.get('message')}`;const preview=document.querySelector('.draft-preview');const emailLink = document.querySelector('#email-brief');
     const recipient = emailLink.getAttribute('href').split('?')[0];
     emailLink.href = recipient + '?subject=' + encodeURIComponent('Project enquiry: ' + data.get('service')) + '&body=' + encodeURIComponent(text);

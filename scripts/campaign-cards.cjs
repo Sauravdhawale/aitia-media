@@ -1,18 +1,12 @@
 const channels = {
-  Strategy: ['Account research', 'Audience mapping', 'Positioning', 'Buying groups', 'Campaign planning', 'Segmentation'],
-  Channels: ['LinkedIn', 'Email', 'Search', 'Publishers', 'Paid social', 'Webinars'],
-  Creative: ['Whitepapers', 'Case studies', 'Landing pages', 'Brand identity', 'Editorial', 'Ad creative']
+  Strategy: ['Market research', 'Business strategy', 'Positioning', 'Sales planning', 'Go-to-market', 'Customer profiles'],
+  Marketing: ['B2B campaigns', 'Email', 'SEO', 'Paid ads', 'Social media', 'Webinars'],
+  Creative: ['Brand identity', 'Web development', 'E-commerce', 'Logo design', 'Landing pages', 'Brand kits']
 };
 const cities = [
   ['Pune', 'Asia/Kolkata', 211.55, 68.21],
   ['London', 'Europe/London', 149.89, 33.84],
   ['New York', 'America/New_York', 88.33, 45.09]
-];
-const services = [
-  ['B2B Lead Generation', 'b2b-lead-generation', 'people'],
-  ['Demand Generation', 'demand-generation', 'spark'],
-  ['Account Based Marketing', 'account-based-marketing', 'target'],
-  ['Content Syndication', 'content-syndication', 'layers']
 ];
 const drawings = {
   people: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-8 12-8 12 0m1-14c4 0 4 6 0 6m1 2q4 0 4 5"/>',
@@ -25,8 +19,8 @@ function scene(viewBox, inside) {
 }
 function sheet() {
   return `<div class="brief-art" aria-hidden="true">
-    <div class="account-list"><b>Account list</b>${['Industry','Company size','Buying team'].map(label=>`<span><i>✓</i>${label}</span>`).join('')}</div>
-    <div class="brief-route"></div><div class="brief-cover"><small>AITIA MEDIA</small><strong>Sales<br><em>brief.</em></strong><i></i></div>
+    <div class="account-list"><b>Your business</b>${['Customers','Budget','Goals'].map(label=>`<span><i>✓</i>${label}</span>`).join('')}</div>
+    <div class="brief-route"></div><div class="brief-cover"><small>AITIA MEDIA</small><strong>Action<br><em>plan.</em></strong><i></i></div>
   </div>`;
 }
 function conveyor() {
@@ -48,16 +42,16 @@ function world() {
   return scene('0 0 300 150',`<image href="assets/market-map.svg" width="300" height="150"/>${markers}`)+
     `<div class="clockline"><div class="controls">${cities.map(([n,z],i)=>`<button type="button" data-city="${n}" data-zone="${z}" aria-pressed="${i===0}">${n}</button>`).join('')}</div><time data-clock></time></div>`;
 }
-function dock() {
-  return `<nav class="service-directory" aria-label="Explore B2B services">${services.map(([name,slug,shape])=>`<a href="${slug}.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">${drawings[shape]}</svg><span>${name}</span><i aria-hidden="true">↗</i></a>`).join('')}</nav>`;
+function dock(services) {
+  return `<nav class="service-directory" aria-label="Explore B2B services">${services.map(({name,slug,icon:shape})=>`<a href="${slug}.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">${drawings[shape]}</svg><span>${name}</span><i aria-hidden="true">↗</i></a>`).join('')}</nav>`;
 }
-module.exports = function campaignCards() {
+module.exports = function campaignCards(services) {
   const panels = [
-    ['Campaign planning','From account list to sales brief',sheet()],
-    ['Capabilities','Find the right channel',tracks()],
-    ['Content syndication','A guide, delivered to its readers',conveyor()],
+    ['Business consulting','From business goals to an action plan',sheet()],
+    ['Capabilities','What our team does',tracks()],
+    ['Content syndication','How a guide reaches buyers',conveyor()],
     ['Market hours','Plan across time zones',world()],
-    ['Services','Explore B2B services',dock()]
+    ['Campaigns','Explore B2B services',dock(services)]
   ];
-  return `<section class="campaign-grid" aria-label="How Aitia Media works">${panels.map(([label,title,art])=>`<article class="campaign-card"><div class="campaign-heading"><span>${label}</span><h3>${title}</h3></div>${art}</article>`).join('')}<button type="button" class="motion-control" aria-pressed="false">Pause motion</button></section>`;
+  return `<section class="campaign-grid" aria-label="How Aitia Media works">${panels.map(([label,title,art])=>`<article class="campaign-card"><div class="campaign-heading"><span>${label}</span><h2>${title}</h2></div>${art}</article>`).join('')}<button type="button" class="motion-control" aria-pressed="false">Pause motion</button></section>`;
 };
